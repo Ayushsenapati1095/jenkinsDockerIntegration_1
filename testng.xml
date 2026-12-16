@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="Docker Automation Suite"
+       parallel="classes"
+       thread-count="3">
+
+    <test name="Parallel Chrome Tests">
+
+        <classes>
+            <class name="remoteTesting.dockerValidation.chromeTest1"/>
+            <class name="remoteTesting.dockerValidation.chromeTest2"/>
+            <class name="remoteTesting.dockerValidation.chromeTest3"/>
+        </classes>
+
+    </test>
+
+</suite>
