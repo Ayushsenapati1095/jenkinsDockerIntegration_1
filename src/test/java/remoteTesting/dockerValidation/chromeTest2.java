@@ -13,7 +13,27 @@ public class chromeTest2 {
     @Test
     public void test2() throws MalformedURLException {
 
-        DesiredCapabilities cap = DesiredCapabilities.chrome();
+    	String browser = System.getProperty("browser", "chrome");
+
+    	DesiredCapabilities cap;
+
+    	switch (browser.toLowerCase()) {
+
+    	    case "chrome":
+    	        cap = DesiredCapabilities.chrome();
+    	        break;
+
+    	    case "firefox":
+    	        cap = DesiredCapabilities.firefox();
+    	        break;
+
+    	    default:
+    	        throw new IllegalArgumentException(
+    	            "Unsupported browser: " + browser
+    	        );
+    	}
+
+    	System.out.println("Executing test on: " + browser);
 
         URL u = new URL("http://localhost:4444/wd/hub");
 

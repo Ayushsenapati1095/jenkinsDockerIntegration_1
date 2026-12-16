@@ -8,6 +8,14 @@ pipeline {
         timestamps()
     }
 
+    parameters {
+        choice(
+            name: 'BROWSER',
+            choices: ['chrome', 'firefox'],
+            description: 'Select browser for test execution'
+        )
+    }
+
     stages {
 
         stage('Checkout') {
@@ -28,8 +36,9 @@ pipeline {
 
         stage('Test Execution') {
             steps {
-                echo 'Executing Docker Selenium tests'
-                bat 'mvn clean test'
+                echo "Selected Browser: ${params.BROWSER}"
+
+                bat "mvn clean test -Dbrowser=${params.BROWSER}"
             }
 
             post {
