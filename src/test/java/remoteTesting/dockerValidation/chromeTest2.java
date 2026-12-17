@@ -13,27 +13,24 @@ public class chromeTest2 {
     @Test
     public void test2() throws MalformedURLException {
 
-    	String browser = System.getProperty("browser", "chrome");
+        String browser = ExecutionConfig.getBrowser();
 
-    	DesiredCapabilities cap;
+        DesiredCapabilities cap;
 
-    	switch (browser.toLowerCase()) {
+        switch (browser) {
 
-    	    case "chrome":
-    	        cap = DesiredCapabilities.chrome();
-    	        break;
+            case "chrome":
+                cap = DesiredCapabilities.chrome();
+                break;
 
-    	    case "firefox":
-    	        cap = DesiredCapabilities.firefox();
-    	        break;
+            case "firefox":
+                cap = DesiredCapabilities.firefox();
+                break;
 
-    	    default:
-    	        throw new IllegalArgumentException(
-    	            "Unsupported browser: " + browser
-    	        );
-    	}
-
-    	System.out.println("Executing test on: " + browser);
+            default:
+                throw new IllegalArgumentException(
+                        "Unsupported browser: " + browser);
+        }
 
         URL u = new URL("http://localhost:4444/wd/hub");
 
@@ -42,6 +39,12 @@ public class chromeTest2 {
         RemoteWebDriver driver = new RemoteWebDriver(u, cap);
 
         try {
+
+            System.out.println("Test 2: Actual Browser: " +
+                    driver.getCapabilities().getBrowserName());
+
+            System.out.println("Test 2: Thread ID: " +
+                    Thread.currentThread().threadId());
 
             driver.manage().timeouts()
                   .pageLoadTimeout(30, TimeUnit.SECONDS);

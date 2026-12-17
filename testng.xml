@@ -6,12 +6,20 @@
        parallel="classes"
        thread-count="3">
 
-    <test name="Parallel Chrome Tests">
+    <listeners>
+        <listener class-name="remoteTesting.dockerValidation.SuiteConfigListener"/>
+    </listeners>
+
+    <test name="Parallel Browser Tests">
 
         <classes>
+
             <class name="remoteTesting.dockerValidation.chromeTest1"/>
+
             <class name="remoteTesting.dockerValidation.chromeTest2"/>
+
             <class name="remoteTesting.dockerValidation.chromeTest3"/>
+
         </classes>
 
     </test>

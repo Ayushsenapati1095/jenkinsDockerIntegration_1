@@ -1,6 +1,5 @@
 package remoteTesting.dockerValidation;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -18,56 +17,43 @@ public class chromeTest1 {
     public void startDockerScale()
             throws IOException, InterruptedException {
 
-        File fi = new File("output.txt");
-
-        if (fi.delete()) {
-            System.out.println("File deleted successfully");
-        }
-
-        System.out.println("Starting and scaling Docker containers");
+        System.out.println("Starting Docker infrastructure");
 
         startDocker s = new startDocker();
         s.startFile();
-
-        System.out.println("Docker setup completed");
     }
 
     @AfterTest(alwaysRun = true)
-    public void stopDockerDeleteFile()
+    public void stopDockerContainers()
             throws IOException, InterruptedException {
 
-        System.out.println("Stopping Docker containers");
+        System.out.println("Stopping Docker infrastructure");
 
         stopDocker d = new stopDocker();
         d.stopFile();
-
-        System.out.println("Docker teardown completed");
     }
 
     @Test
     public void test1() throws MalformedURLException {
 
-    	String browser = System.getProperty("browser", "chrome");
+        String browser = ExecutionConfig.getBrowser();
 
-    	DesiredCapabilities cap;
+        DesiredCapabilities cap;
 
-    	switch (browser.toLowerCase()) {
+        switch (browser) {
 
-    	    case "chrome":
-    	        cap = DesiredCapabilities.chrome();
-    	        break;
+            case "chrome":
+                cap = DesiredCapabilities.chrome();
+                break;
 
-    	    case "firefox":
-    	        cap = DesiredCapabilities.firefox();
-    	        break;
+            case "firefox":
+                cap = DesiredCapabilities.firefox();
+                break;
 
-    	    default:
-    	        throw new IllegalArgumentException(
-    	            "Unsupported browser: " + browser
-    	        );
-    	}
-
-    	System.out.println("Executing test on: " + browser);
+            default:
+                throw new IllegalArgumentException(
+                        "Unsupported browser: " + browser);
+        }
 
         URL u = new URL("http://localhost:4444/wd/hub");
 
@@ -76,6 +62,12 @@ public class chromeTest1 {
         RemoteWebDriver driver = new RemoteWebDriver(u, cap);
 
         try {
+
+            System.out.println("Actual Browser: " +
+                    driver.getCapabilities().getBrowserName());
+
+            System.out.println("Thread ID: " +
+                    Thread.currentThread().threadId());
 
             driver.manage().timeouts()
                   .pageLoadTimeout(30, TimeUnit.SECONDS);

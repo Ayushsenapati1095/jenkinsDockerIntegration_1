@@ -9,10 +9,17 @@ pipeline {
     }
 
     parameters {
+
         choice(
             name: 'BROWSER',
             choices: ['chrome', 'firefox'],
             description: 'Select browser for test execution'
+        )
+
+        choice(
+            name: 'THREAD_COUNT',
+            choices: ['3', '1', '2', '4', '5'],
+            description: 'Select parallel thread count'
         )
     }
 
@@ -20,7 +27,6 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Pulling code from GitHub'
                 checkout scm
             }
         }
@@ -30,15 +36,18 @@ pipeline {
                 bat 'java -version'
                 bat 'mvn -version'
                 bat 'docker version'
-                bat 'docker-compose --version'
+                bat 'docker compose version'
             }
         }
 
         stage('Test Execution') {
             steps {
+
                 echo "Selected Browser: ${params.BROWSER}"
 
-                bat "mvn clean test -Dbrowser=${params.BROWSER}"
+                echo "Thread Count: ${params.THREAD_COUNT}"
+
+                bat "mvn clean test -Dbrowser=${params.BROWSER} -Dthreads=${params.THREAD_COUNT}"
             }
 
             post {

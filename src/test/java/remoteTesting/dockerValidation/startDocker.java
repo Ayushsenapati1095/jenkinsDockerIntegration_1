@@ -1,68 +1,118 @@
 package remoteTesting.dockerValidation;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
-import java.util.Calendar;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.Map;
 
-import org.testng.Assert;
-import org.testng.annotations.BeforeTest;
-import org.testng.annotations.Test;
-
-
+import org.openqa.selenium.json.Json;
 
 public class startDocker {
 
-	
+    public void startFile()
+            throws IOException, InterruptedException {
 
-	public void startFile() throws IOException, InterruptedException
-	{
-		
-	boolean flag=false;
-		Runtime runtime= Runtime.getRuntime();
-		runtime.exec("cmd /c start dockerUp.bat");
-		
-	String f ="output.txt";
-	
-	Calendar cal=Calendar.getInstance();//2:44 15th second
-	cal.add(Calendar.SECOND, 45);//2:44   45seconds
-	long stopnow=cal.getTimeInMillis();
-	Thread.sleep(3000);
-	
-	while(System.currentTimeMillis()<stopnow)
-	{
-		if(flag)
-		{
-			break;
-		}
-		
-		BufferedReader reader=new BufferedReader(new FileReader(f));
-		String currentLine=reader.readLine();
-	while(currentLine!=null && !flag)
-		
-	{
-		
-		if(currentLine.contains("registered to the hub and ready to use"))
-		{
-			System.out.println("found my text");
-			flag=true;//14th seconds
-			break;
-		}
-		
-		 currentLine=reader.readLine();
-	}
-	reader.close();
-	
-	}
-	
-Assert.assertTrue(flag);
-runtime.exec("cmd /c start scale.bat");
-Thread.sleep(15000);
-	
-	
-	
-			
-	}
-	
-	
+        String browser = ExecutionConfig.getBrowser();
+
+        int threads = ExecutionConfig.getThreadCount();
+
+        int chromeNodes = browser.equals("chrome")
+                ? threads : 0;
+
+        int firefoxNodes = browser.equals("firefox")
+                ? threads : 0;
+
+        System.out.println("Browser: " + browser);
+        System.out.println("Thread Count: " + threads);
+        System.out.println("Chrome Nodes: " + chromeNodes);
+        System.out.println("Firefox Nodes: " + firefoxNodes);
+
+        DockerCommands.execute(
+                "docker",
+                "compose",
+                "-f",
+                "docker-compose.yaml",
+                "up",
+                "-d",
+                "--scale",
+                "chrome=" + chromeNodes,
+                "--scale",
+                "firefox=" + firefoxNodes
+        );
+
+        waitForGrid(threads);
+
+        System.out.println("Docker setup completed");
+    }
+
+    private void waitForGrid(int requiredSlots)
+            throws IOException, InterruptedException {
+
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .build();
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(
+                    "http://localhost:4444/grid/api/hub"
+                    + "?configuration=slotCounts"))
+                .timeout(Duration.ofSeconds(5))
+                .GET()
+                .build();
+
+        long deadline = System.nanoTime()
+                + Duration.ofMinutes(2).toNanos();
+
+        while (System.nanoTime() < deadline) {
+
+            try {
+
+                HttpResponse<String> response =
+                        client.send(
+                            request,
+                            HttpResponse.BodyHandlers.ofString()
+                        );
+
+                if (response.statusCode() == 200) {
+
+                    Map<?, ?> result = new Json()
+                            .toType(response.body(), Map.class);
+
+                    if (Boolean.TRUE.equals(result.get("success"))
+                            && result.get("slotCounts")
+                            instanceof Map<?, ?> slots
+                            && slots.get("free")
+                            instanceof Number free) {
+
+                        int availableSlots = free.intValue();
+
+                        System.out.println(
+                            "Available Grid slots: "
+                            + availableSlots);
+
+                        if (availableSlots >= requiredSlots) {
+
+                            System.out.println(
+                                "Selenium Grid is ready");
+
+                            return;
+                        }
+                    }
+                }
+
+            } catch (IOException e) {
+
+                System.out.println(
+                        "Waiting for Selenium Grid...");
+            }
+
+            Thread.sleep(3000);
+        }
+
+        throw new IllegalStateException(
+                "Selenium Grid did not become ready");
+    }
 }
