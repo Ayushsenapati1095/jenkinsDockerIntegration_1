@@ -30,4 +30,20 @@ public class ExecutionConfig {
 
         return threads;
     }
+
+    public static String getTestSuite() {
+
+        String suite = System.getProperty(
+                "suite", "regression").toLowerCase();
+
+        if (!suite.equals("smoke")
+                && !suite.equals("sanity")
+                && !suite.equals("regression")) {
+
+            throw new IllegalArgumentException(
+                    "Unsupported test suite: " + suite);
+        }
+
+        return suite;
+    }
 }

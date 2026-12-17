@@ -21,12 +21,19 @@ pipeline {
             choices: ['3', '1', '2', '4', '5'],
             description: 'Select parallel thread count'
         )
+
+        choice(
+            name: 'TEST_SUITE',
+            choices: ['regression', 'smoke', 'sanity'],
+            description: 'Select test suite for execution'
+        )
     }
 
     stages {
 
         stage('Checkout') {
             steps {
+                echo 'Pulling code from GitHub'
                 checkout scm
             }
         }
@@ -47,7 +54,9 @@ pipeline {
 
                 echo "Thread Count: ${params.THREAD_COUNT}"
 
-                bat "mvn clean test -Dbrowser=${params.BROWSER} -Dthreads=${params.THREAD_COUNT}"
+                echo "Test Suite: ${params.TEST_SUITE}"
+
+                bat "mvn clean test -Dbrowser=${params.BROWSER} -Dthreads=${params.THREAD_COUNT} -Dsuite=${params.TEST_SUITE}"
             }
 
             post {

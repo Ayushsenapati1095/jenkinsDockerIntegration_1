@@ -10,8 +10,8 @@ import org.testng.annotations.Test;
 
 public class chromeTest3 {
 
-    @Test
-    public void test3() throws MalformedURLException {
+	@Test(groups = {"regression"})
+	public void test3() throws MalformedURLException {
 
         String browser = ExecutionConfig.getBrowser();
 

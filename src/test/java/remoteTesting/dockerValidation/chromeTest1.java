@@ -13,7 +13,7 @@ import org.testng.annotations.Test;
 
 public class chromeTest1 {
 
-    @BeforeTest
+	@BeforeTest(alwaysRun = true)
     public void startDockerScale()
             throws IOException, InterruptedException {
 
@@ -33,8 +33,8 @@ public class chromeTest1 {
         d.stopFile();
     }
 
-    @Test
-    public void test1() throws MalformedURLException {
+    @Test(groups = {"smoke", "sanity", "regression"})
+    public void test1() throws MalformedURLException  {
 
         String browser = ExecutionConfig.getBrowser();
 

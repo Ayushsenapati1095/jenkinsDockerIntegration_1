@@ -13,12 +13,22 @@ public class SuiteConfigListener
 
         int threads = ExecutionConfig.getThreadCount();
 
+        String testSuite = ExecutionConfig.getTestSuite();
+
         for (XmlSuite suite : suites) {
 
             suite.setThreadCount(threads);
 
+            suite.setIncludedGroups(
+                    List.of(testSuite));
+
             System.out.println(
-                    "Configured TestNG threads: " + threads);
+                    "Configured TestNG threads: "
+                    + threads);
+
+            System.out.println(
+                    "Selected TestNG group: "
+                    + testSuite);
         }
     }
 }
